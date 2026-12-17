@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Produtividade por pessoa — Gestores — SC São José do Rio Preto</title>
+<meta name="claude:search" content="Painel restrito aos gestores com a produtividade por pessoa da Secretaria Conjunta, aberto com senha. Tabela de pessoas e gráficos por dia, mês, atividade e órgão julgador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/painel.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a class="brand" href="#">SC <span>São José do Rio Preto</span> · Gestores</a>
+  <div class="nav-links">
+    <span class="hidden" id="nav"><a href="#pessoas">Pessoas</a><a href="#diario">Dia a dia</a><a href="#mensal">Mês a mês</a><a href="#atividades">Atividades</a><a href="#ojs">Órgãos julgadores</a></span>
+    <a href="../produtividade/">Painel da SC</a><a href="../estatisticas/">Estatísticas</a><a href="#" id="sair" class="hidden">Sair</a>
+  </div>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <h1>Produtividade por pessoa — acesso restrito aos gestores</h1>
+  <p>Atos de servidores, gestores e estagiários da Secretaria Conjunta por dia, por mês e no acumulado dos últimos 12 meses, sem número de processo. Os dados ficam criptografados e só são abertos neste navegador com a senha dos gestores.</p>
+  <div class="meta"><span class="pill" id="pill-periodo">Dados protegidos</span><span class="pill">Escaninho fora do total</span><span class="pill" id="pill-fonte">PJe/SAO</span></div>
+</div></header>
+
+<div class="gate" id="gate">
+  <h2>Senha dos gestores</h2>
+  <p>Digite a senha para abrir os dados. Ela não é enviada a nenhum servidor: a decifragem acontece só neste navegador.</p>
+  <form id="f"><input type="password" id="pw" autocomplete="current-password" placeholder="Senha" required autofocus>
+  <label style="display:flex;gap:6px;align-items:center;font-size:.82rem;color:var(--muted);margin-top:8px"><input type="checkbox" id="lembrar"> Manter aberto nesta aba</label>
+  <button type="submit" id="btn">Abrir painel</button><div class="err" id="err"></div></form>
+  <p style="margin-top:14px;margin-bottom:0"><a href="../produtividade/">← Voltar ao painel da SC (sem senha)</a></p>
+</div>
+
+<main class="wrap hidden" id="app">
+  <div class="controls">
+    <label>Setor <select id="sel-setor"></select></label>
+    <label>Pessoa <select id="sel-pes"></select></label>
+    <label>Período <select id="sel-per"></select></label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="caption" id="destaque"></div>
+
+  <section id="pessoas">
+    <h2>Pessoas</h2>
+    <p class="lead" id="pes-lead"></p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <section id="diario">
+    <h2>Dia a dia</h2>
+    <p class="lead" id="diario-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-dia" role="img" aria-label="Atos por dia"></canvas></div></div>
+  </section>
+
+  <section id="mensal">
+    <h2>Mês a mês</h2>
+    <p class="lead" id="mensal-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-mes" role="img" aria-label="Atos por mês"></canvas></div></div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <div id="atividades"><h2>Por tipo de atividade</h2><p class="lead" id="ativ-lead"></p>
+        <div class="card"><div class="chart-box tall"><canvas id="c-ativ" role="img" aria-label="Atos por tipo de atividade"></canvas></div></div></div>
+      <div id="ojs"><h2>Por órgão julgador</h2><p class="lead">Onde os atos foram praticados no período escolhido.</p>
+        <div class="card"><div class="chart-box tall"><canvas id="c-oj" role="img" aria-label="Atos por órgão julgador"></canvas></div></div></div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <strong>Notas</strong>
+    <ul>
+      <li>Fonte: PJe/SAO — 1º Grau — TRT15 — Produtividade Analítico Teletrabalho (SAO15-RPT2), filtro Secretaria Conjunta de São José do Rio Preto. Números de processo não fazem parte destes dados.</li>
+      <li>Entram as pessoas do organograma da Secretaria Conjunta (servidores, gestores e estagiários). Atos de magistrados e de assistentes de juiz não entram.</li>
+      <li><strong>Processos por dia</strong>: processos distintos em que a pessoa praticou ao menos um ato no dia (sem contar escaninho), em média nos dias com atos.</li>
+      <li>O <strong>escaninho</strong> não entra no total; aparece só como informação. O mês corrente é parcial.</li>
+      <li>Quantidade de atos não mede complexidade nem considera férias, afastamentos, jornada especial ou atribuições sem registro no PJe. Use estes números como apoio à gestão da equipe, junto com o conhecimento de cada setor.</li>
+      <li>Conteúdo restrito aos gestores da Secretaria Conjunta. Não compartilhe a senha nem capturas de tela fora desse grupo.</li>
+    </ul>
+    <p class="credito">Desenvolvido pela Secretaria Conjunta de São José do Rio Preto — TRT da 15ª Região.</p>
+  </div>
+</main>
+<script src="../assets/painel-core.js"></script>
+<script src="../assets/gestores.js"></script>
+</body>
+</html>

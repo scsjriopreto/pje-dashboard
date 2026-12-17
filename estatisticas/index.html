@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estatísticas do 1º Grau — SC São José do Rio Preto</title>
+<meta name="claude:search" content="Estatísticas do e-Gestão das Varas atendidas pela Secretaria Conjunta de São José do Rio Preto: recebidos, solucionados, pendentes e extinções, por mês e acumulado de 12 meses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/painel.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a class="brand" href="#">SC <span>São José do Rio Preto</span> · Estatísticas</a>
+  <div class="nav-links">
+    <a href="#fluxo">Recebidos e solucionados</a><a href="#acervo">Pendentes</a><a href="#extincoes">Extinções</a><a href="#tabela">Tabela</a><a href="../produtividade/">Produtividade</a><a href="../gestores/">Gestores</a>
+  </div>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <h1>Estatísticas do 1º Grau — Varas da Secretaria Conjunta de São José do Rio Preto</h1>
+  <p>Processos recebidos, solucionados e pendentes de baixa, e extinções nas etapas de liquidação e de execução forçada das 13 Varas atendidas pela Secretaria Conjunta, por mês e no acumulado dos últimos 12 meses.</p>
+  <div class="meta"><span class="pill" id="pill-periodo">—</span><span class="pill" id="pill-fonte">—</span></div>
+</div></header>
+<main class="wrap">
+  <div class="controls">
+    <label>Vara <select id="sel-un"></select></label>
+    <label>Período <select id="sel-per"></select></label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="caption" id="destaque"></div>
+
+  <section id="fluxo">
+    <h2>Recebidos e solucionados</h2>
+    <p class="lead" id="fluxo-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-fluxo" role="img" aria-label="Recebidos e solucionados por mês"></canvas></div></div>
+  </section>
+  <section id="acervo">
+    <h2>Pendentes de baixa</h2>
+    <p class="lead" id="acervo-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-pend" role="img" aria-label="Pendentes de baixa ao fim de cada mês"></canvas></div></div>
+  </section>
+  <section id="extincoes">
+    <h2>Extinções na liquidação e na execução forçada</h2>
+    <p class="lead" id="ext-lead"></p>
+    <div class="legend"><span><i style="background:#f47230"></i>Liquidação (item 90493)</span><span><i style="background:#00b894"></i>Execução forçada (item 90093)</span></div>
+    <div class="card"><div class="chart-box"><canvas id="c-ext" role="img" aria-label="Extinções por mês"></canvas></div></div>
+  </section>
+  <section id="tabela">
+    <h2>Tabela por Vara</h2>
+    <p class="lead" id="tab-lead"></p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+  <div class="notes">
+    <strong>Notas</strong>
+    <ul>
+      <li>Fonte: e-Gestão (CGJT), relatórios enviados pela Coordenadoria de Estatística e Pesquisa do TRT15 no e-mail "Estatística do 1º Grau" (anexos VT_Conhecimento e VT_Execucao). Os relatórios são enviados para ciência antes da publicação e podem receber ressalvas.</li>
+      <li>Cada mês só entra no painel depois de conferido: a soma das Varas precisa bater com a linha "Total" do relatório.</li>
+      <li>Recebidos e solucionados somam os meses do período (incluem redistribuições). Pendentes de baixa é a posição no último mês do período; a variação compara com a posição do mês anterior ao período (no acumulado de 12 meses, com a posição do primeiro mês da série).</li>
+      <li>No acervo pendente, um número menor indica redução do estoque de processos.</li>
+    </ul>
+    <p class="credito">Desenvolvido pela Secretaria Conjunta de São José do Rio Preto — TRT da 15ª Região.</p>
+  </div>
+</main>
+<script src="../assets/painel-core.js"></script>
+<script>
+fetch('dados.json').then(r=>r.json()).then(D=>{
+  const {fmt,pct,tip,upd,GRID,INK,MAIN}=Core;
+  const M=D.meses,NM=M.length,ml=M.map(m=>Core.MESN[+m.slice(5)-1]+'/'+m.slice(2,4));
+  const su=document.getElementById('sel-un'),sp=document.getElementById('sel-per');
+  su.innerHTML='<option value="SC">Todas as Varas da SC</option>'+D.varas.map(v=>`<option>${v}</option>`).join('');
+  sp.innerHTML='<option value="U12">Últimos 12 meses (acumulado)</option>'+[...M.keys()].reverse().map(i=>`<option value="${i}">${ml[i]}</option>`).join('');
+  document.getElementById('pill-periodo').textContent='Dados de '+ml[0]+' a '+ml[NM-1];
+  document.getElementById('pill-fonte').textContent='e-Gestão · atualizado em '+D.gerado;
+  const ser=k=>{const r={};D.ind.forEach(i=>r[i]=Array(NM).fill(0));(k==='SC'?D.varas:[k]).forEach(v=>D.ind.forEach(i=>D.dados[v][i].forEach((x,j)=>r[i][j]+=x)));return r};
+  const h=decodeURIComponent(location.hash.slice(1)).split('|');
+  if(h[0]&&[...su.options].some(x=>x.value===h[0]))su.value=h[0];
+  if(h[1]&&[...sp.options].some(x=>x.value===h[1]))sp.value=h[1];
+  su.onchange=sp.onchange=render;
+  const sgn=x=>(x>0?'+':x<0?'−':'')+fmt(Math.abs(x));
+  function acc(s,p){const ms=p==='U12'?[...M.keys()]:[+p],last=ms[ms.length-1],first=ms[0];
+    const sum=i=>ms.reduce((a,m)=>a+s[i][m],0);
+    return {ms,rec:sum('rec'),sol:sum('sol'),liq:sum('liq'),exf:sum('exf'),pend:s.pend[last],pend0:first>0?s.pend[first-1]:null,pendIni:s.pend[first]};}
+  function render(){
+    const k=su.value,p=sp.value,s=ser(k),a=acc(s,p),sc=acc(ser('SC'),p);
+    const per=p==='U12'?`últimos 12 meses (${ml[0]} a ${ml[NM-1]})`:ml[+p];
+    const nome=k==='SC'?'Varas da SC':k;
+    const varP=a.pend0!=null?a.pend-a.pend0:a.pend-a.pendIni;
+    const ref=a.pend0!=null?(p==='U12'?ml[0].replace(/^/,'mês anterior a '):ml[+p-1]):ml[a.ms[0]];
+    const taxa=a.rec?a.sol/a.rec:0;
+    document.getElementById('kpis').innerHTML=`
+      <div class="kpi"><div class="lbl">Recebidos</div><div class="val">${fmt(a.rec)}</div><div class="sub">${k==='SC'?per:pct(a.rec/sc.rec)+' das Varas da SC'}</div></div>
+      <div class="kpi"><div class="lbl">Solucionados</div><div class="val">${fmt(a.sol)}</div><div class="sub">${pct(taxa)} dos recebidos</div></div>
+      <div class="kpi"><div class="lbl">Pendentes de baixa</div><div class="val">${fmt(a.pend)}</div><div class="sub">em ${ml[a.ms[a.ms.length-1]]} · ${sgn(varP)} no período</div></div>
+      <div class="kpi"><div class="lbl">Extinções na liquidação</div><div class="val">${fmt(a.liq)}</div><div class="sub">item 90493</div></div>
+      <div class="kpi"><div class="lbl">Extinções na execução forçada</div><div class="val">${fmt(a.exf)}</div><div class="sub">item 90093</div></div>`;
+    document.getElementById('destaque').innerHTML=`<strong>${nome} — ${per}:</strong> ${fmt(a.rec)} processos recebidos e ${fmt(a.sol)} solucionados (${a.sol>=a.rec?'solucionados acima':'solucionados abaixo'} dos recebidos em ${fmt(Math.abs(a.sol-a.rec))}). O acervo pendente de baixa ${varP<0?'diminuiu':varP>0?'aumentou':'ficou estável'}${varP?' '+fmt(Math.abs(varP)):''} no período, para ${fmt(a.pend)} processos. Extinções: ${fmt(a.liq)} na liquidação e ${fmt(a.exf)} na execução forçada.`;
+    const hl=i=>p==='U12'||+p===i;
+    document.getElementById('fluxo-lead').textContent=`${nome}, por mês.${p!=='U12'?' O mês escolhido aparece em destaque.':''}`;
+    document.getElementById('acervo-lead').textContent=`Posição ao fim de cada mês — ${nome}.`;
+    document.getElementById('ext-lead').textContent=`Extinções por mês — ${nome}.`;
+    upd('c-fluxo',{data:{labels:ml,datasets:[{label:'Recebidos',data:s.rec,backgroundColor:M.map((_,i)=>hl(i)?'#257de0':'#257de055'),borderRadius:3,maxBarThickness:28},{label:'Solucionados',data:s.sol,backgroundColor:M.map((_,i)=>hl(i)?'#c9a84c':'#c9a84c55'),borderRadius:3,maxBarThickness:28}]},
+      options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'start',labels:{boxWidth:12}},tooltip:Object.assign(tip({label:c=>c.dataset.label+': '+fmt(c.parsed.y)}),{displayColors:true})},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:GRID},ticks:{callback:v=>fmt(v)}}}}});
+    upd('c-pend',{type:'line',data:{labels:ml,datasets:[{label:'Pendentes',data:s.pend,borderColor:INK,backgroundColor:'rgba(45,68,112,.08)',fill:true,borderWidth:2,pointRadius:M.map((_,i)=>hl(i)&&p!=='U12'?6:3),pointBackgroundColor:M.map((_,i)=>hl(i)&&p!=='U12'?'#c9a84c':INK),tension:.2}]},
+      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip({label:c=>fmt(c.parsed.y)+' pendentes'})},scales:{x:{grid:{display:false}},y:{grid:{color:GRID},ticks:{callback:v=>fmt(v)}}}}});
+    upd('c-ext',{type:'bar',data:{labels:ml,datasets:[{label:'Liquidação',data:s.liq,backgroundColor:M.map((_,i)=>hl(i)?'#f47230':'#f4723055'),stack:'e'},{label:'Execução forçada',data:s.exf,backgroundColor:M.map((_,i)=>hl(i)?'#00b894':'#00b89455'),stack:'e',borderRadius:{topLeft:3,topRight:3}}]},
+      options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:Object.assign(tip({label:c=>c.dataset.label+': '+fmt(c.parsed.y)}),{displayColors:true})},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:GRID},ticks:{callback:v=>fmt(v)}}}}});
+    // tabela
+    document.getElementById('tab-lead').textContent=`Acumulado por Vara — ${per}. Clique numa linha para abrir a Vara.`;
+    let t='<tr><th class="l">Vara</th><th>Recebidos</th><th>Solucionados</th><th>Solucionados / recebidos</th><th>Pendentes (fim)</th><th>Variação do acervo</th><th>Extinções liquidação</th><th>Extinções execução</th></tr>';
+    const row=(n,x,cls)=>{const v=x.pend0!=null?x.pend-x.pend0:x.pend-x.pendIni;return `<tr class="click ${cls||''}" data-k="${cls==='tot'?'SC':n}"><td class="l">${n}</td><td>${fmt(x.rec)}</td><td>${fmt(x.sol)}</td><td>${x.rec?pct(x.sol/x.rec):'—'}</td><td>${fmt(x.pend)}</td><td>${sgn(v)}</td><td>${fmt(x.liq)}</td><td>${fmt(x.exf)}</td></tr>`};
+    D.varas.forEach(v=>t+=row(v,acc(ser(v),p),k===v?'sel':''));
+    t+=row('Total das Varas da SC',sc,'tot');
+    const tb=document.getElementById('tbl');tb.innerHTML=t;
+    tb.querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>{su.value=tr.dataset.k;render();document.getElementById('fluxo').scrollIntoView({behavior:'smooth'})});
+    history.replaceState(null,'','#'+encodeURIComponent(k+'|'+p));
+  }
+  render();
+});
+</script>
+</body>
+</html>

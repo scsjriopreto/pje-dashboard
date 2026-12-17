@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produtividade 2026 — SC São José do Rio Preto</title>
+<meta name="claude:search" content="Painel de produtividade da Secretaria Conjunta de São José do Rio Preto (TRT15): atos por unidade, por dia, por mês e acumulado de 12 meses, com gráficos de barras e tabela. Dashboard agregado, sem pessoas nem processos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/painel.css">
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a class="brand" href="#">SC <span>São José do Rio Preto</span> · Produtividade</a>
+  <div class="nav-links">
+    <a href="#diario">Dia a dia</a><a href="#mensal">Mês a mês</a><a href="#atividades">Atividades</a>
+    <a href="#comparativo">Comparativo</a><a href="#tabela">Tabela</a><a href="../estatisticas/">Estatísticas</a><a href="../gestores/">Gestores</a>
+  </div>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <h1>Produtividade — Secretaria Conjunta de São José do Rio Preto</h1>
+  <p>Atos praticados pelas equipes da Secretaria Conjunta em cada órgão julgador (CON, LIQ, EXE, DAM/DIVEX e audiências nas Varas), por dia, por mês e no acumulado dos últimos 12 meses. Painel agregado por unidade, sem identificação de pessoas nem de processos.</p>
+  <div class="meta">
+    <span class="pill" id="pill-periodo">—</span>
+    <span class="pill">Escaninho fora do total</span>
+    <span class="pill" id="pill-fonte">—</span>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="controls">
+    <label>Unidade <select id="sel-un"></select></label>
+    <label>Período <select id="sel-per"></select></label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="caption" id="destaque"></div>
+
+  <section id="diario">
+    <h2>Dia a dia</h2>
+    <p class="lead" id="diario-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-dia" role="img" aria-label="Atos por dia"></canvas></div></div>
+  </section>
+
+  <section id="mensal">
+    <h2>Mês a mês</h2>
+    <p class="lead" id="mensal-lead"></p>
+    <div class="card"><div class="chart-box"><canvas id="c-mes" role="img" aria-label="Atos por mês"></canvas></div></div>
+  </section>
+
+  <section id="atividades">
+    <h2>Por tipo de atividade</h2>
+    <p class="lead" id="ativ-lead"></p>
+    <div class="card"><div class="chart-box tall"><canvas id="c-ativ" role="img" aria-label="Atos por tipo de atividade"></canvas></div></div>
+  </section>
+
+  <section id="comparativo">
+    <h2>Comparativo entre as unidades</h2>
+    <p class="lead" id="comp-lead"></p>
+    <div class="legend" id="leg-grupos"></div>
+    <div class="grid2">
+      <div class="card"><h3 id="h-oj">Total de atos por órgão julgador</h3><div class="chart-box tall"><canvas id="c-oj" role="img" aria-label="Total de atos por órgão julgador"></canvas></div></div>
+      <div class="card"><h3>Evolução mensal por grupo</h3><div class="chart-box tall"><canvas id="c-grupos" role="img" aria-label="Atos por mês de cada grupo"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="tabela">
+    <h2>Tabela mês a mês</h2>
+    <p class="lead">Mesmos números dos gráficos. A coluna de escaninho é só informativa e não entra no total.</p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <div class="notes">
+    <strong>Notas</strong>
+    <ul>
+      <li>Fonte: PJe/SAO — 1º Grau — TRT15 — Produtividade Analítico Teletrabalho (SAO15-RPT2), filtro Secretaria Conjunta de São José do Rio Preto.</li>
+      <li>Contam os atos dos servidores, gestores e estagiários da Secretaria Conjunta (organograma vigente) em cada órgão julgador. Atos de magistrados e de assistentes de juiz não entram.</li>
+      <li>Nas Varas, os atos são sobretudo das secretárias e secretários de audiência da Secretaria Conjunta.</li>
+      <li>Os códigos de atividade do SAO foram agrupados em 15 tipos. O <strong>escaninho</strong> não entra no total nem nos gráficos de atividade; aparece só como informação.</li>
+      <li>O mês corrente é parcial (até a data da última consulta). Fins de semana e feriados aparecem com poucos ou nenhum ato.</li>
+      <li>Quantidade de atos não mede complexidade: minutas de decisão e sentença pesam mais que movimentações. Use o painel para acompanhar tendências das unidades.</li>
+    </ul>
+    <p class="credito">Desenvolvido pela Secretaria Conjunta de São José do Rio Preto — TRT da 15ª Região.</p>
+  </div>
+</main>
+<script src="../assets/painel-core.js"></script>
+<script>
+fetch('dados.json').then(r=>r.json()).then(j=>PainelUnidades(j));
+</script>
+</body>
+</html>

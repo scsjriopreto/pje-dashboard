@@ -11,7 +11,7 @@ r=pd.read_json('roster_match.json'); r=r[r.serv.notna()]
 SETOR=dict(zip(r.serv,r.setor)); TIPO=dict(zip(r.serv,r.tipo))
 for k,(st,tp) in EXTRA.items(): SETOR[k]=st; TIPO[k]=tp
 df=pd.read_parquet('raw.parquet',columns=['proc','oj','dt','ativ','serv'])
-n0=len(df); df=df[df.serv.isin(SETOR)].copy()
+n0=len(df); IGN=sorted(set(df.serv)-set(SETOR)); df=df[df.serv.isin(SETOR)].copy()
 def ojs(o):
     m=re.match(r'(CON\d|LIQ\d|EXE\d|DAM|DIVEX) - ',o)
     if m: return m.group(1)
@@ -50,7 +50,7 @@ pproc=[[DI[x.d],PI[x.serv],int(x.n)] for x in pp.itertuples()]
 def tit(s): return ' '.join(w.capitalize() if w.lower() not in ('de','da','do','dos','das','e') else w.lower() for w in s.split())
 CURTO={'DIREÇÃO':'Direção','ASSESSORIA/DIVISÃO DE ATENDIMENTO e ADMINISTRAÇÃO':'Atendimento e Administração','ASSESSORIA DE CONHECIMENTO I (TRIAGEM ATÉ 1ª AUD)':'Conhecimento I – Triagem e audiências','ASSESSORIA DE CONHECIMENTO I (PAUTA/CONTROLE DE PERICIAS)':'Conhecimento I – Pauta e perícias','ASSESSORIA DE CONHECIMENTO II (PÓS INSTRUÇÃO ATÉ TRANSITO)':'Conhecimento II – Pós-instrução','ASSESSORIA DE LIQUIDAÇÃO I':'Liquidação I','ASSESSORIA DE LIQUIDAÇÃO II e DIV. LIQUIDAÇÃO':'Liquidação II e Div. de Liquidação','ASSESSORIA DE EXECUÇÃO I':'Execução I','ASSESSORIA DE EXECUÇÃO II':'Execução II','ASSESSORIA DE EXECUÇÃO III - HASTA':'Execução III – Hasta','ASSESSORIA DE EXECUÇÃO III - GRANDES DEVEDORES':'Execução III – Grandes devedores','ASSESSORIA DE EXECUÇÃO IV':'Execução IV','DIVISÃO DE APOIO AOS MAGISTRADOS':'DAM','DIVISÃO DE EXECUÇÃO - DIVEX':'DIVEX','CEJUSC':'CEJUSC','ESTAGIÁRIOS':'Estagiários','Não consta do organograma':'Não consta do organograma'}
 pes=[dict(nome=tit(p),setor=CURTO.get(SETOR[p].strip(),SETOR[p]),tipo=TIPO[p]) for p in P]
-priv=dict(meta,pessoas=pes,cel=pcel,proc=pproc)
+priv=dict(meta,pessoas=pes,sao=list(P),ignorar=IGN,cel=pcel,proc=pproc)
 json.dump(priv,open('pessoas.json','w'),ensure_ascii=False,separators=(',',':'))
 print('linhas SC',len(df),'de',n0,'| sem esc',len(ne),'| pessoas',len(P),'| cells',len(pub_cells),len(pcel),len(pproc))
 print(df.groupby('o').size().reindex(OJL).to_string())

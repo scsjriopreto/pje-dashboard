@@ -36,16 +36,17 @@ for d, p, o, c, n in D['cel']:
 for d, p, n in D['proc']:
     dia = D['dias'][d]
     if not (de <= dia <= ate): proc[(dia, p)] = n
-fora = collections.Counter(); ojnovos = set(); IGN = set(D.get('ignorar', []))
+fora = collections.Counter(); ojnovos = set(); IGN = set(D.get('ignorar', [])); ATE = D.get('ate', {})
 for dia, s, o, a, n in N['cel']:
     if s not in PI:
         if s not in IGN: fora[s] += n
         continue
+    if s in ATE and dia > ATE[s]: continue
     oo = ojs(o)
     if oo not in D['ojs']: ojnovos.add(oo)
     cel[(dia, PI[s], oo, cat(a))] += n
 for dia, s, n in N['proc']:
-    if s in PI: proc[(dia, PI[s])] = n
+    if s in PI and not (s in ATE and dia > ATE[s]): proc[(dia, PI[s])] = n
 # janela de 12 meses
 ult = max(k[0] for k in cel)
 y, m = int(ult[:4]), int(ult[5:7]); m -= 11

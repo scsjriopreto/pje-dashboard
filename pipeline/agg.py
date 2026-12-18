@@ -3,10 +3,10 @@ from roster import norm
 EXTRA={}  # pessoas fora do organograma: pipeline/incluir.json (não versionado)
 try: EXTRA.update({k:tuple(v) for k,v in json.load(open('incluir.json')).items()})
 except FileNotFoundError: pass
-CATS=["Atas/Audiências","Conclusão","Despachos","Decisões","Sentenças","Certidões","Retificação","Pagamentos/Alvarás","Sobrestamento","Perícias","Pesquisas patrimoniais","Cálculos","Comunicações","Mudança de fase/classe","Outras atividades"]
+CATS=["Atas/Audiências","Conclusão","Despachos","Decisões","Sentenças","Certidões","Retificação","Pagamentos/Alvarás","Sobrestamento","Perícias","Pesquisas patrimoniais","Cálculos","Comunicações","Mudança de fase/classe","Arquivamentos","Outras atividades"]
 MAP={'02':0,'43':0,'44':1,'01':2,'04':3,'03':3,'05':4,'06':4,'07':4,'08':4,'09':4,'10':4,'33':5,'23':5,'48':6,'39':7,'15':7,'21':7,'20':7,'40':8,'22':9,
- '24':10,'28':10,'26':10,'27':10,'30':11,'29':11,'31':11,'14':12,'18':12,'13':12,'17':12,'19':12,'37':13,'42':13}
-ESC=15
+ '24':10,'28':10,'26':10,'27':10,'30':11,'29':11,'31':11,'14':12,'18':12,'13':12,'17':12,'19':12,'37':13,'42':13,'38':14,'45':14}
+ESC=16
 r=pd.read_json('roster_match.json'); r=r[r.serv.notna()]
 SETOR=dict(zip(r.serv,r.setor)); TIPO=dict(zip(r.serv,r.tipo))
 for k,(st,tp) in EXTRA.items(): SETOR[k]=st; TIPO[k]=tp
@@ -19,7 +19,7 @@ def ojs(o):
     return o
 df['o']=df.oj.map(ojs)
 code=df.ativ.str[:2]
-df['c']=code.map(MAP).fillna(14).astype(int); df.loc[code=='49','c']=ESC
+df['c']=code.map(MAP).fillna(15).astype(int); df.loc[code=='49','c']=ESC
 df['d']=df.dt.dt.strftime('%Y-%m-%d')
 GR={'CON':['CON1','CON2'],'LIQ':['LIQ1','LIQ2'],'EXE':['EXE1','EXE2','EXE3','EXE4'],'DAM/DIVEX':['DAM','DIVEX']}
 varas=sorted([o for o in df.o.unique() if not any(o in v for v in GR.values())],key=lambda x:(not x.endswith('Rio Preto'),x))

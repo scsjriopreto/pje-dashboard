@@ -14,10 +14,10 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ENC = os.path.join(R, 'gestores', 'dados.enc.json'); PUB = os.path.join(R, 'produtividade', 'dados.json')
 senha = os.environ['SENHA_PAINEL'].encode()
 MAP = {'02':0,'43':0,'44':1,'01':2,'04':3,'03':3,'05':4,'06':4,'07':4,'08':4,'09':4,'10':4,'33':5,'23':5,'48':6,'39':7,'15':7,'21':7,'20':7,'40':8,'22':9,
-       '24':10,'28':10,'26':10,'27':10,'30':11,'29':11,'31':11,'14':12,'18':12,'13':12,'17':12,'19':12,'37':13,'42':13}
-ESC = 15
+       '24':10,'28':10,'26':10,'27':10,'30':11,'29':11,'31':11,'14':12,'18':12,'13':12,'17':12,'19':12,'37':13,'42':13,'38':14,'45':14}
+ESC = 16
 def cat(a):
-    c = a[:2]; return ESC if c == '49' else MAP.get(c, 14)
+    c = a[:2]; return ESC if c == '49' else MAP.get(c, 15)
 def ojs(o):
     m = re.match(r'(CON\d|LIQ\d|EXE\d|DAM|DIVEX) - ', o)
     if m: return m.group(1)

@@ -87,7 +87,7 @@ function Painel(D){
     const media=ut.length?ut.reduce((a,d)=>a+s.dia[d],0)/ut.length:0;
     document.getElementById('diario-lead').textContent=`Atos por dia — ${quem}, ${per}. Barras cinza são fins de semana; a linha tracejada é a média por dia útil (${fmt(media)}).`;
     document.getElementById('mensal-lead').textContent=`Atos por mês — ${quem}, últimos 12 meses.${C.parcial?' * Mês corrente parcial.':''}`;
-    document.getElementById('ativ-lead').textContent=`Distribuição entre os 15 tipos de atividade — ${per}.`;
+    document.getElementById('ativ-lead').textContent=`Distribuição entre os 16 tipos de atividade — ${per}.`;
     Core.chartDia('c-dia',C,s,u,u.days,media);
     Core.chartMes('c-mes',C,u,u.ms);
     Core.chartAtiv('c-ativ',D,u.cat,u.tot||1);

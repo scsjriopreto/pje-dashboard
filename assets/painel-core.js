@@ -6,7 +6,7 @@ const Core=(()=>{
   const pct=x=>(x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
   const GCOL={"CON":"#257de0","LIQ":"#f47230","EXE":"#00b894","DAM/DIVEX":"#f2a600","Varas (audiências)":"#8e6bd1"};
   const MAIN="#257de0",INK="#2d4470",MUTED="#5e7099",GRID="rgba(10,22,40,.08)",GOLD="#c9a84c";
-  const ESC=15,NC=15;
+  const ESC=16,NC=16;
   if(window.Chart){Chart.defaults.font.family="'DM Sans',system-ui,sans-serif";Chart.defaults.color=MUTED;}
   const tip=extra=>({backgroundColor:'#0a1628',titleColor:'#fff',bodyColor:'#e8ecf4',padding:10,cornerRadius:6,displayColors:false,callbacks:extra||{}});
   const charts={};
@@ -134,7 +134,7 @@ function PainelUnidades(D){
     document.getElementById('destaque').innerHTML=txt;
     document.getElementById('diario-lead').textContent=`Atos por dia em ${label(k)} — ${per}. Barras cinza são fins de semana; a linha tracejada é a média por dia útil (${fmt(media)}).`;
     document.getElementById('mensal-lead').textContent=`Atos por mês em ${label(k)} nos últimos 12 meses.${C.parcial?' * Mês corrente parcial.':''}${p!=='U12'?' O mês escolhido aparece em destaque.':''}`;
-    document.getElementById('ativ-lead').textContent=`Distribuição dos atos de ${label(k)} entre os 15 tipos de atividade — ${per}. Passe o mouse para ver quantidade e percentual.`;
+    document.getElementById('ativ-lead').textContent=`Distribuição dos atos de ${label(k)} entre os 16 tipos de atividade — ${per}. Passe o mouse para ver quantidade e percentual.`;
     document.getElementById('comp-lead').textContent=`Total por órgão julgador no período escolhido — ${per}. Cada cor é um grupo. Clique numa barra para abrir a unidade.`;
     Core.chartDia('c-dia',C,s,u,u.days,media);
     Core.chartMes('c-mes',C,u,u.ms);
